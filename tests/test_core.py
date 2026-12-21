@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -107,6 +108,15 @@ class ConversionTests(unittest.TestCase):
         process = subprocess.run([sys.executable, "-m", "bordro_bridge", str(self.source), str(self.output)], capture_output=True, text=True)
         self.assertEqual(process.returncode, 1)
         self.assertNotIn("private", process.stderr)
+        self.assertNotIn("Traceback", process.stderr)
+
+    def test_cli_preserves_success_with_ascii_only_output_stream(self):
+        self.csv([["001", "Example A", "2026-12", "12,34", "", 30]])
+        environment = dict(os.environ, PYTHONIOENCODING="ascii:strict")
+        process = subprocess.run([sys.executable, "-m", "bordro_bridge", str(self.source), str(self.output)],
+                                 capture_output=True, text=True, encoding="ascii", env=environment)
+        self.assertEqual(process.returncode, 0, process.stderr)
+        self.assertTrue(self.output.exists())
         self.assertNotIn("Traceback", process.stderr)
 
     def test_formula_input_rejected_and_text_written_as_text(self):

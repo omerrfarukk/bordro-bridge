@@ -9,6 +9,11 @@ from .core import convert
 
 
 def main(argv=None) -> int:
+    # Keep the caller's encoding, but do not fail a completed conversion when
+    # a redirected Windows console cannot represent a Turkish status message.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(description="Excel/CSV bordro dosyasını ortak bir Excel şablonuna dönüştür.")
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
